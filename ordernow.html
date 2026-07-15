@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Now – Brew Heaven</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #5C3A1E;
+      --card-bg:  rgba(255,255,255,0.10);
+      --card-border: rgba(255,255,255,0.18);
+      --accent:   #E8A045;
+      --red:      #B22222;
+      --white:    #FFF8EE;
+      --text-dim: #D4B896;
+      --green:    #4CAF50;
+    }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: radial-gradient(ellipse at top left, #7A4A28 0%, #3B1A08 100%);
+      min-height: 100vh;
+      color: var(--white);
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .nav-back {
+      text-decoration: none;
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 8px 18px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .nav-back:hover { background: rgba(255,255,255,0.22); }
+
+    /* ── CART BADGE ── */
+    .cart-icon {
+      position: relative;
+      cursor: pointer;
+      font-size: 26px;
+    }
+    .cart-count {
+      position: absolute;
+      top: -6px; right: -8px;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 48px 20px 32px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 6vw, 64px);
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .hero p {
+      margin-top: 10px;
+      color: var(--text-dim);
+      font-size: 15px;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      display: flex;
+      gap: 28px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+      align-items: flex-start;
+    }
+
+    /* ── COFFEE GRID ── */
+    .coffee-section { flex: 1; }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--accent);
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 16px;
+    }
+
+    .coffee-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 12px 14px;
+      text-align: center;
+      transition: transform 0.22s, box-shadow 0.22s;
+      cursor: pointer;
+    }
+    .coffee-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+
+    .coffee-card img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .coffee-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: var(--white);
+    }
+
+    .coffee-card .price {
+      font-size: 15px;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 4px 0 10px;
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      transition: background 0.15s;
+    }
+    .qty-btn:hover { background: #d03030; }
+    .qty-btn.plus  { background: var(--green); }
+    .qty-btn.plus:hover { background: #388E3C; }
+
+    .qty-display {
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 22px;
+      text-align: center;
+      color: var(--white);
+    }
+
+    /* ── ORDER PANEL ── */
+    .order-panel {
+      width: 320px;
+      flex-shrink: 0;
+      background: rgba(0,0,0,0.30);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 24px 20px;
+      position: sticky;
+      top: 80px;
+    }
+
+    .order-panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: var(--white);
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent);
+    }
+    .form-group select option { background: #3B1A08; color: var(--white); }
+
+    /* ── CART ITEMS ── */
+    .cart-list { margin: 16px 0; min-height: 40px; }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+      animation: fadeIn 0.3s ease;
+    }
+    .cart-item .name { color: var(--white); }
+    .cart-item .item-price { color: var(--accent); font-weight: 700; }
+
+    .empty-cart {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px dashed rgba(255,255,255,0.2);
+      margin: 14px 0;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .total-row span:last-child { color: var(--accent); }
+
+    .place-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Lato', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .place-btn:hover:not(:disabled) {
+      background: #d03030;
+      transform: translateY(-2px);
+    }
+    .place-btn:disabled { background: #555; cursor: not-allowed; }
+
+    /* ── SUCCESS ── */
+    .success-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-overlay.show { display: flex; }
+
+    .success-box {
+      background: linear-gradient(135deg, #3B1A08, #5C3A1E);
+      border: 2px solid var(--accent);
+      border-radius: 24px;
+      padding: 44px 36px;
+      text-align: center;
+      max-width: 360px;
+      animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+    .success-box .icon { font-size: 64px; }
+    .success-box h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--accent);
+      margin: 12px 0 8px;
+    }
+    .success-box p { color: var(--text-dim); font-size: 15px; line-height: 1.5; }
+    .success-box .order-id {
+      margin-top: 16px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--white);
+    }
+    .close-btn {
+      margin-top: 22px;
+      padding: 12px 32px;
+      background: var(--accent);
+      color: #3B1A08;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.75); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .main { flex-direction: column; }
+      .order-panel { width: 100%; position: static; }
+      nav { padding: 14px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">☕ Brew Heaven</div>
+    <div style="display:flex;align-items:center;gap:20px;">
+      <div class="cart-icon" title="Items in cart">
+        🛒 <span class="cart-count" id="cartCount">0</span>
+      </div>
+      <a href="Home.html" class="nav-back">← Back to Home</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Place Your Order</h1>
+    <p>Pick your favourites, fill in your details & we'll have it ready for you ☕</p>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- LEFT: Coffee Cards -->
+    <div class="coffee-section">
+      <div class="section-title">☕ Choose Your Coffees</div>
+      <div class="grid" id="coffeeGrid">
+
+        <div class="coffee-card" data-name="Espresso" data-price="120">
+          <img src="espresso.png" alt="Espresso" onerror="this.src='https://placehold.co/100x100/6F4E37/white?text=☕'">
+          <h3>Espresso</h3>
+          <div class="price">₹120</div>
+          <div class="qty-row">
+            <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-display">0</span>
+            <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+        <div class="coffee-card" data-name="Cappuccino" data-price="150">
+          <img src="cappuccino.png" alt="Cappuccino" onerror="this.src='https://placehold.co/100x100/6F4E37/white?text=☕'">
+          <h3>Cappuccino</h3>
+          <div class="price">₹150</div>
+          <div class="qty-row">
+            <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-display">0</span>
+            <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+        <div class="coffee-card" data-name="Latte" data-price="160">
+          <img src="latte.png" alt="Latte" onerror="this.src='https://placehold.co/100x100/6F4E37/white?text=☕'">
+          <h3>Latte</h3>
+          <div class="price">₹160</div>
+          <div class="qty-row">
+            <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-display">0</span>
+            <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+        <div class="coffee-card" data-name="Americano" data-price="140">
+          <img src="Americano-removebg-preview.png" alt="Americano" onerror="this.src='https://placehold.co/100x100/6F4E37/white?text=☕'">
+          <h3>Americano</h3>
+          <div class="price">₹140</div>
+          <div class="qty-row">
+            <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-display">0</span>
+            <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+        <div class="coffee-card" data-name="Mocha" data-price="180">
+          <img src="Mocha-removebg-preview.png" alt="Mocha" onerror="this.src='https://placehold.co/100x100/6F4E37/white?text=☕'">
+          <h3>Mocha</h3>
+          <div class="price">₹180</div>
+          <div class="qty-row">
+            <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-display">0</span>
+            <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+        <div class="coffee-card" data-name="Flat White" data-price="170">
+          <img src="Flat_White-removebg-preview.png" alt="Flat White" onerror="this.src='https://placehold.co/100x100/6F4E37/white?text=☕'">
+          <h3>Flat White</h3>
+          <div class="price">₹170</div>
+          <div class="qty-row">
+            <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+            <span class="qty-display">0</span>
+            <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Order Panel -->
+    <div class="order-panel">
+      <h2>🧾 Your Order</h2>
+
+      <!-- Customer Details -->
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="custName" placeholder="e.g. Arjun Sharma" />
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="custPhone" placeholder="e.g. 9876543210" maxlength="10" />
+      </div>
+      <div class="form-group">
+        <label>Order Type</label>
+        <select id="orderType">
+          <option value="dine-in">🪑 Dine In</option>
+          <option value="takeaway">🥡 Takeaway</option>
+        </select>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Cart Summary -->
+      <div class="section-title" style="font-size:16px; margin-bottom:10px;">Selected Items</div>
+      <div class="cart-list" id="cartList">
+        <div class="empty-cart" id="emptyMsg">No items selected yet.</div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="total-row">
+        <span>Total</span>
+        <span id="totalAmount">₹0</span>
+      </div>
+
+      <button class="place-btn" id="placeBtn" onclick="placeOrder()" disabled>
+        Place Order →
+      </button>
+    </div>
+
+  </div>
+
+  <!-- SUCCESS OVERLAY -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-box">
+      <div class="icon">✅</div>
+      <h2>Order Placed!</h2>
+      <p>Thank you! Your coffee is being prepared with love.</p>
+      <div class="order-id" id="orderIdBox"></div>
+      <button class="close-btn" onclick="resetOrder()">Order More ☕</button>
+    </div>
+  </div>
+
+  <script>
+    let cart = {};
+
+    function changeQty(btn, delta) {
+      const card = btn.closest('.coffee-card');
+      const display = card.querySelector('.qty-display');
+      const name = card.dataset.name;
+      const price = parseInt(card.dataset.price);
+      let qty = parseInt(display.textContent) + delta;
+      if (qty < 0) qty = 0;
+      display.textContent = qty;
+
+      if (qty === 0) delete cart[name];
+      else cart[name] = { qty, price };
+
+      updateCart();
+    }
+
+    function updateCart() {
+      const list = document.getElementById('cartList');
+      const emptyMsg = document.getElementById('emptyMsg');
+      const totalEl = document.getElementById('totalAmount');
+      const cartCount = document.getElementById('cartCount');
+      const placeBtn = document.getElementById('placeBtn');
+
+      list.innerHTML = '';
+      let total = 0;
+      let count = 0;
+
+      Object.entries(cart).forEach(([name, { qty, price }]) => {
+        const subtotal = qty * price;
+        total += subtotal;
+        count += qty;
+
+        const item = document.createElement('div');
+        item.className = 'cart-item';
+        item.innerHTML = `
+          <span class="name">${name} × ${qty}</span>
+          <span class="item-price">₹${subtotal}</span>
+        `;
+        list.appendChild(item);
+      });
+
+      if (count === 0) {
+        const msg = document.createElement('div');
+        msg.className = 'empty-cart';
+        msg.textContent = 'No items selected yet.';
+        list.appendChild(msg);
+      }
+
+      totalEl.textContent = '₹' + total;
+      cartCount.textContent = count;
+      placeBtn.disabled = (count === 0);
+    }
+
+    function placeOrder() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const type = document.getElementById('orderType').value;
+
+      if (!name) { alert('Please enter your name.'); return; }
+      if (!phone || phone.length < 10) { alert('Please enter a valid 10-digit phone number.'); return; }
+      if (Object.keys(cart).length === 0) { alert('Please select at least one item.'); return; }
+
+      const orderId = 'BH-' + Date.now().toString().slice(-6);
+      const items = Object.entries(cart).map(([n, { qty }]) => `${n} ×${qty}`).join(', ');
+      const typeLabel = type === 'dine-in' ? '🪑 Dine In' : '🥡 Takeaway';
+
+      document.getElementById('orderIdBox').innerHTML =
+        `<b>Order ID:</b> ${orderId}<br>
+         <b>Name:</b> ${name}<br>
+         <b>Items:</b> ${items}<br>
+         <b>Type:</b> ${typeLabel}`;
+
+      document.getElementById('successOverlay').classList.add('show');
+    }
+
+    function resetOrder() {
+      cart = {};
+      document.querySelectorAll('.qty-display').forEach(el => el.textContent = '0');
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('orderType').value = 'dine-in';
+      document.getElementById('successOverlay').classList.remove('show');
+      updateCart();
+    }
+  </script>
+
+</body>
+</html>

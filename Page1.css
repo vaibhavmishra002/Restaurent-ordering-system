@@ -1,0 +1,39 @@
+
+body{
+    background-color: #6F4E37;
+}
+button{
+  background-color: darkred;
+    border-radius: 10px;
+    
+}
+
+.btn{
+    color: rgb(255, 255, 255);
+   padding: 15px 35px;
+  font-size: 30px;
+}
+
+h1{
+    color: aliceblue;
+    font-size: 100px;
+}
+
+.Name {
+  height: 100vh;
+  display: flex;
+  justify-content: center; 
+  align-items: center;     
+}
+
+.cafename {
+  text-align: center;
+}
+
+.button {
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+

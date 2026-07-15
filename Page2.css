@@ -1,0 +1,54 @@
+body {
+    background-color: rgb(145, 98, 59);
+}
+
+.menu-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    width: 200px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.253);
+    border-radius: 15px;
+    text-align: center;
+}
+
+.card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+h1 {
+    text-align: center;
+    color: aliceblue;
+}
+
+h2 {
+    color: black;
+}
+
+button{
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 20px;
+  background: #9dff00;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.Order a{
+    color: black;
+}
+
+.Order:hover{
+    transform: matrix3d(11);
+    background-color: rgb(255, 0, 0);
+}
